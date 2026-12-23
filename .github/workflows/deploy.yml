@@ -22,16 +22,26 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
       - name: Install Dependencies
         run: npm ci
 
+      - name: Run Tests
+        run: npm test
+
       - name: Build CSS
         run: npm run build
 
-      - name: Remove dist from gitignore
-        run: sed -i '/dist\//d' .gitignore
+      - name: Assemble Site
+        # Publish only the files the page loads, not node_modules, tests or docs.
+        run: |
+          mkdir -p _site/dist _site/src
+          cp index.html _site/
+          cp dist/styles.css _site/dist/
+          cp src/*.js _site/src/
+          cp -r src/assets _site/src/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -39,8 +49,7 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload the entire repository as the site
-          path: '.'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         id: deployment

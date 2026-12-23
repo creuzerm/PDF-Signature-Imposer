@@ -3,3 +3,4 @@ dist/*
 !dist/styles.css
 test_output_*.pdf
 *.log
+_site/
