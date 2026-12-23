@@ -1,6 +1,8 @@
 const { PDFDocument, PDFName, rgb, StandardFonts } = require('pdf-lib');
 const fs = require('fs');
-const { create2UpSpreads, calculateImpositionOffsets } = require('./src/layout_logic');
+const os = require('os');
+const path = require('path');
+const { create2UpSpreads, calculateImpositionOffsets } = require('../src/layout_logic');
 
 async function runTestForPages(numPages) {
     console.log(`[Test] Creating ${numPages}-page source PDF...`);
@@ -63,7 +65,7 @@ async function runTestForPages(numPages) {
     }
 
     console.log(`✅ 2-up logic verified for ${numPages} pages.`);
-    fs.writeFileSync(`test_output_2up_${numPages}pages.pdf`, outputBytes);
+    fs.writeFileSync(path.join(os.tmpdir(), `test_output_2up_${numPages}pages.pdf`), outputBytes);
 }
 
 function testCreepCompensation() {

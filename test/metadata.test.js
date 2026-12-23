@@ -1,9 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
+const path = require('path');
 
 test('Schema.org WebApplication JSON-LD Metadata Verification', () => {
-    const html = fs.readFileSync('index.html', 'utf-8');
+    const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
     const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(jsonLdMatch, 'JSON-LD script block should exist in index.html');
 

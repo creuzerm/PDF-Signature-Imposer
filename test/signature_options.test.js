@@ -1,4 +1,4 @@
-const { calculateSignatureOptions } = require('./src/signature_logic');
+const { calculateSignatureOptions } = require('../src/signature_logic');
 
 function runTests() {
     let allPassed = true;

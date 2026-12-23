@@ -9,6 +9,8 @@ Node.js (`pdf-lib`) booklet imposition tool (`src/imposition_logic.js`) rearrang
 - **Printer Spread Order (Signature Size `N`, e.g., `16`):** Emit single imposed pages ordered per sheet: Front (`N`, `1`), Back (`2`, `N-1`), Front (`N-2`, `3`), Back (`4`, `N-3`), ... to center (`[16, 1, 2, 15, 14, 3, 4, 13, ...]`).
 - **`pdf-lib` Blank Padding Fix:** When inserting blank padding/flyleaf pages processed by 2-up logic, ALWAYS draw non-empty content on them (e.g., invisible text)—embedding completely empty `pdf-lib` pages throws `"Can't embed page with missing Contents"`.
 
-## Tests (`pdf-lib` required via `npm install pdf-lib`)
-- `node test_imposition.js` — verifies 100-page sequential signature ordering (`✅ ALL TESTS PASSED` required after edits to `src/imposition_logic.js`).
-- `node test_2up.js` — verifies 2-up landscape spread generation and blank-page embedding.
+## Tests
+- Run `npm ci` then `npm test`. All tests live in `test/*.test.js` and run with `node --test`; CI (`.github/workflows/ci.yml`) runs them on every pull request, and the Pages deploy runs them before publishing.
+- `test/imposition.test.js` verifies 100-page sequential signature ordering; run it after edits to `src/imposition_logic.js`.
+- `test/two_up.test.js` verifies 2-up landscape spread generation and blank-page embedding.
+- Run `npm run build` and commit `dist/styles.css` after changing Tailwind classes.

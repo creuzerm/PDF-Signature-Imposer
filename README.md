@@ -1,6 +1,6 @@
 # PDF Signature Imposer
 
-This is a single-file, browser-based web application that repaginates a PDF to allow for correct multi-signature booklet printing. It intelligently reorders the pages of a source PDF so that when printed using a standard printer's "booklet" mode, the output can be folded into separate, correctly ordered signatures for bookbinding.
+A browser-based tool that rearranges a PDF so it can be printed, folded and bound as several separate signatures instead of one thick booklet. Everything runs in the browser: your PDF is never uploaded anywhere.
 
 ## Key Concepts
 
@@ -19,91 +19,103 @@ This tool solves that problem.
 
 ## The Solution: What does this tool do?
 
-This application creates a new, repaginated PDF that "tricks" the printer's simple booklet mode. It shuffles the pages of your entire document in a precise order. When you print this new, shuffled PDF using the standard booklet setting, the printer performs its regular imposition. The final printed output will be perfectly arranged for you to collate and fold into multiple, separate signatures. It also offers an option to automatically insert blank flyleaves inside the front and back covers for a more professional finish.
+This tool splits your document into signatures of the size you choose and lays out each signature on its own, one after the other. Within each signature it puts the pages in printer-spread order (outer sheet first, working in to the centre fold). By default it also places each pair of pages side by side on one landscape page ("2-up spreads"), so the result can be printed on any duplex printer without its booklet mode.
+
+The last signature is padded with blank pages if needed. You can also add a blank flyleaf inside the front and back covers.
 
 ### A Concrete Example
 
-Let's say you have a **16-page document** and you want to create **two 8-page signatures**.
+Say you have a **16-page document** and choose **8 pages per signature**. The tool makes two signatures, pages 1–8 and pages 9–16, and orders the pages like this:
 
-**1. Standard Imposition (The Problem):**
-If you print the original 16-page document in booklet mode, the printer will create *one large signature*. It will arrange the pages on four sheets of paper like this:
+* Signature 1: `8, 1, 2, 7, 6, 3, 4, 5`
+* Signature 2: `16, 9, 10, 15, 14, 11, 12, 13`
 
-* Sheet 1: pages 16 & 1, 2 & 15
-* Sheet 2: pages 14 & 3, 4 & 13
-* Sheet 3: pages 12 & 5, 6 & 11
-* Sheet 4: pages 10 & 7, 8 & 9
+With 2-up spreads turned on, each pair becomes one side of a sheet:
 
-This creates a single, thick 16-page signature.
+| Sheet | Front | Back |
+| --- | --- | --- |
+| Signature 1, sheet 1 | 8 \| 1 | 2 \| 7 |
+| Signature 1, sheet 2 | 6 \| 3 | 4 \| 5 |
+| Signature 2, sheet 1 | 16 \| 9 | 10 \| 15 |
+| Signature 2, sheet 2 | 14 \| 11 | 12 \| 13 |
 
-**2. This Tool's Imposition (The Solution):**
-This tool takes your 16-page document and reorders it into a new sequence *before* you print. The new page order will be:
-
-`1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 16, 5, 6, 7, 8`
-
-Now, when you print *this new document* in booklet mode, the printer does its standard pairing:
-
-* It pairs the **1st page** (Original Page 1) with the **16th page** (Original Page 8). This is the outer sheet of your **first signature** (pages 1-8).
-* It pairs the **2nd page** (Original Page 2) with the **15th page** (Original Page 7). This is the second sheet of your first signature.
-* ...and so on.
-* It pairs the **5th page** (Original Page 9) with the **12th page** (Original Page 16). This is the outer sheet of your **second signature** (pages 9-16).
-
-The result is two separate stacks of paper that fold perfectly into two distinct 8-page signatures.
-
-#### Signature Order Patterns
-
-To make the printer treat a single job as multiple stacked signatures, the tool "wraps" the signatures around each other in the output file. The first signature occupies the very beginning and very end of the file, the second signature sits just inside that, and so on.
-
-Here are examples of the page sequences generated for larger signature sizes:
-
-16 Pages per Signature (4 Sheets)
-
-*Assumes a 32-page document (2 Signatures)*
-* Signature 1 (Pages 1-16): Occupies the outermost slots.
-* Signature 2 (Pages 17-32): Occupies the innermost slots.
-* Output Sequence: 1-8, 17-24, 25-32, 9-16
-
-20 Pages per Signature (5 Sheets)
-
-*Assumes a 40-page document (2 Signatures)*
-* Signature 1 (Pages 1-20): Occupies the outermost slots.
-* Signature 2 (Pages 21-40): Occupies the innermost slots.
-* Output Sequence: 1-10, 21-30, 31-40, 11-20
-
-24 Pages per Signature (6 Sheets)
-
-*Assumes a 48-page document (2 Signatures)*
-* Signature 1 (Pages 1-24): Occupies the outermost slots.
-* Signature 2 (Pages 25-48): Occupies the innermost slots.
-* Output Sequence: 1-12, 25-36, 37-48, 13-24
+Fold each signature's sheets together and the pages read in order. Stack the signatures and sew or staple them to bind the book.
 
 ## How It Works
 
-### The Technology
+There is no server-side processing. The page (`index.html`) loads a few small scripts from `src/` and does all the work in your browser:
 
-The entire application is a **self-contained HTML file**. There is no server-side processing.
-
-* **JavaScript** and the **`pdf-lib.js`** library are used to read, manipulate, and create the new PDF directly in your web browser. This means your files are never uploaded anywhere, ensuring privacy and speed.
-* **Tailwind CSS** is used for modern styling.
+* `src/imposition_logic.js` works out the page order for each signature.
+* `src/signature_logic.js` compares signature sizes for the dropdown.
+* `src/layout_logic.js` builds the 2-up landscape spreads.
+* [`pdf-lib`](https://pdf-lib.js.org/) reads and writes the PDF. The page loads it from the jsDelivr CDN with an integrity hash.
+* [Tailwind CSS](https://tailwindcss.com/) is used at build time only, to produce `dist/styles.css`.
 
 ### Smart UX Features
 
-To make the process as simple as possible, the tool includes several user-experience enhancements:
-
-1.  **Dynamic Dropdown Labels**: As soon as you upload a PDF, the tool analyzes it. It then updates the "Pages per Signature" dropdown to show you the exact outcome of each choice, including the number of signatures that will be created and how many blank pages will be added to complete the final signature.
-2.  **Optimal Auto-Selection**: The tool automatically selects the most efficient signature size for your document (within a preferred range of 16-32 pages). "Most efficient" is defined as the option that requires adding the fewest blank pages. This gives you a great starting point with minimal paper waste.
+1.  **Dynamic Dropdown Labels**: As soon as you upload a PDF, the "Pages per Signature" dropdown shows the outcome of each choice: how many signatures it makes and how many blank pages it adds.
+2.  **Optimal Auto-Selection**: The tool pre-selects the signature size between 16 and 32 pages that adds the fewest blank pages.
 
 ## How to Use
 
-1.  Save the `pdf-booklet-imposer.html` file to your computer.
-2.  Open the file in a modern web browser (like Chrome, Firefox, or Edge).
-3.  Click the upload area to select your PDF.
-4.  The tool will analyze the file and pre-select the most efficient signature size. You can keep this selection or choose another from the dynamic dropdown.
-*   Your original Page 1 becomes the front cover.
-*   A blank flyleaf is inserted immediately after.
-*   Your original Page 2 onwards follow.
-*   Another blank flyleaf is inserted immediately before your original last page.
-*   Your original last page becomes the back cover.
-6.  Click the **Repaginate & Download** button.
-7.  A new file named `imposed_yourfilename.pdf` will be downloaded.
-8.  Open this new file and print it using your printer's standard **"booklet"** setting.
-9.  Collect the printed sheets, fold them, and you will have a set of signatures ready for binding.
+1.  Open the tool in a modern web browser (Chrome, Firefox, Edge or Safari). See [Running It Yourself](#running-it-yourself) below.
+2.  Click the upload area and choose your PDF.
+3.  Keep the pre-selected signature size or pick another from the dropdown.
+4.  Optionally tick **Separate cover with flyleaf**. With it on:
+    *   Your original page 1 becomes the front cover.
+    *   A blank flyleaf is inserted right after it.
+    *   Your original page 2 onwards follow.
+    *   Another blank flyleaf is inserted right before your original last page.
+    *   Your original last page becomes the back cover.
+5.  Leave **Create 2-up Spreads** ticked (the default) unless your printer will place two pages per sheet itself.
+6.  Click **Repaginate & Download**.
+7.  A new file named `imposed_yourfilename.pdf` is downloaded.
+8.  Print it double-sided. For 2-up spreads this is usually "flip on short edge"; print a test sheet first to check your printer.
+9.  Fold each signature's sheets together, stack the signatures, and bind them.
+
+## Running It Yourself
+
+The tool is a static site, so you can host it anywhere that serves plain files.
+
+### Run locally
+
+The built stylesheet is checked in, so you only need a static web server. From the repository folder, for example:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000/>. Opening `index.html` directly from disk may not work in every browser, because of the page's Content Security Policy.
+
+### Build
+
+You need [Node.js](https://nodejs.org/) 20 or newer.
+
+```bash
+npm ci
+npm run build
+```
+
+`npm run build` regenerates `dist/styles.css` from `src/input.css`. Run it after changing Tailwind classes in `index.html` or `src/`, and commit the result.
+
+### Test
+
+```bash
+npm ci
+npm test
+```
+
+All tests live in `test/` and run with Node's built-in test runner. The PDF tests write sample output files to your system's temp folder so you can inspect them.
+
+### Host it
+
+Publish these files, keeping the same folder layout:
+
+```
+index.html
+dist/styles.css
+src/*.js
+src/assets/
+```
+
+This repository's `.github/workflows/deploy.yml` does exactly that for GitHub Pages, after running the tests. `.github/workflows/ci.yml` runs the tests and the CSS build on every pull request.
