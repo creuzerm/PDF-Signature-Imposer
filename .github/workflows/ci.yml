@@ -9,12 +9,20 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or PR replaces the run that is still going.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -23,7 +31,11 @@ jobs:
           cache: npm
 
       - name: Install Dependencies
-        run: npm ci
+        # No dependency needs an install script, so none are allowed to run.
+        run: npm ci --ignore-scripts
+
+      - name: Check for known vulnerable packages
+        run: npm audit --audit-level=high
 
       - name: Run Tests
         run: npm test
