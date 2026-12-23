@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { generateImpositionMap } = require('./src/imposition_logic');
+const { generateImpositionMap } = require('../src/imposition_logic');
 
 test('Booklet Imposition Math: 4-page signature', (t) => {
     // 4-page signature (1 sheet)

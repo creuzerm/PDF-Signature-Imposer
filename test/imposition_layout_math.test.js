@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { generateImpositionMap } = require('./src/imposition_logic');
-const { calculateImpositionOffsets } = require('./src/layout_logic');
+const { generateImpositionMap } = require('../src/imposition_logic');
+const { calculateImpositionOffsets } = require('../src/layout_logic');
 
 test('4-page signature booklet page reordering', () => {
     const map = generateImpositionMap(4, 4);

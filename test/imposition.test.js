@@ -2,8 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 const fs = require('fs');
-const { generateImpositionMap } = require('./src/imposition_logic');
-const { calculate4UpLayout, generateFoldTickMarks } = require('./src/layout_logic');
+const os = require('os');
+const path = require('path');
+const { generateImpositionMap } = require('../src/imposition_logic');
+const { calculate4UpLayout, generateFoldTickMarks } = require('../src/layout_logic');
 
 /**
  * CONFIGURATION
@@ -188,8 +190,8 @@ async function runTest() {
         console.log("   - Signatures did not interleave.");
         console.log("   - Transitions between signatures are distinct.");
         console.log("   - Partial signature padded correctly.");
-        fs.writeFileSync('test_output_100pages.pdf', result.bytes);
-        console.log("✅ Output saved to 'test_output_100pages.pdf'");
+        fs.writeFileSync(path.join(os.tmpdir(), 'test_output_100pages.pdf'), result.bytes);
+        console.log(`✅ Output saved to ${path.join(os.tmpdir(), 'test_output_100pages.pdf')}`);
     } else {
         console.error("\n❌ TESTS FAILED.");
         process.exit(1);
