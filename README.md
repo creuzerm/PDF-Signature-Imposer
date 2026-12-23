@@ -45,11 +45,14 @@ Fold each signature's sheets together and the pages read in order. Stack the sig
 
 There is no server-side processing. The page (`index.html`) loads a few small scripts from `src/` and does all the work in your browser:
 
+* `src/app.js` wires up the page: file upload, the options and the download.
 * `src/imposition_logic.js` works out the page order for each signature.
 * `src/signature_logic.js` compares signature sizes for the dropdown.
 * `src/layout_logic.js` builds the 2-up landscape spreads.
 * [`pdf-lib`](https://pdf-lib.js.org/) reads and writes the PDF. The page loads it from the jsDelivr CDN with an integrity hash.
 * [Tailwind CSS](https://tailwindcss.com/) is used at build time only, to produce `dist/styles.css`.
+
+The page's Content Security Policy allows scripts only from its own folder and that one `pdf-lib` file on jsDelivr, and refuses scripts written directly into the page, plugins and form submissions. `test/page_security.test.js` checks this, so keep page code in `src/` rather than in `<script>` blocks.
 
 ### Smart UX Features
 
@@ -118,4 +121,6 @@ src/*.js
 src/assets/
 ```
 
-This repository's `.github/workflows/deploy.yml` does exactly that for GitHub Pages, after running the tests. `.github/workflows/ci.yml` runs the tests and the CSS build on every pull request.
+This repository's `.github/workflows/deploy.yml` does exactly that for GitHub Pages, after running the tests. `.github/workflows/ci.yml` runs the tests, a dependency audit (`npm audit --audit-level=high`) and the CSS build on every pull request. Both install with `npm ci --ignore-scripts`, run with a read-only token (the deploy job can also publish to Pages), and don't keep checkout credentials.
+
+Open work is listed in [TODO.md](TODO.md).

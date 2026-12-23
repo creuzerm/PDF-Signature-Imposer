@@ -13,4 +13,16 @@ Node.js (`pdf-lib`) booklet imposition tool (`src/imposition_logic.js`) rearrang
 - Run `npm ci` then `npm test`. All tests live in `test/*.test.js` and run with `node --test`; CI (`.github/workflows/ci.yml`) runs them on every pull request, and the Pages deploy runs them before publishing.
 - `test/imposition.test.js` verifies 100-page sequential signature ordering; run it after edits to `src/imposition_logic.js`.
 - `test/two_up.test.js` verifies 2-up landscape spread generation and blank-page embedding.
-- Run `npm run build` and commit `dist/styles.css` after changing Tailwind classes.
+- Run `npm run build` and commit `dist/styles.css` after changing Tailwind classes. Tailwind scans `index.html` and `src/**/*.js`, so words in comments there can add classes; check the built CSS diff.
+- `test/page_security.test.js` checks the page's Content Security Policy and scripts; keep it passing.
+
+## Page security
+- Keep all page code in `src/*.js` (currently `src/app.js`), never in `<script>` blocks in `index.html`: the Content Security Policy has no `'unsafe-inline'` for scripts. The JSON-LD block is data, not code, and is allowed.
+- Third-party scripts need an exact-version URL, an `integrity` hash and `crossorigin="anonymous"`, and `script-src` must name that exact path (today only `pdf-lib@1.17.1` on jsDelivr). Update all three together.
+- Write user-supplied text (file names, PDF metadata, errors) with `textContent`, never `innerHTML`.
+- The PDF never leaves the browser: no uploads, analytics or network calls.
+
+## Workflows & docs
+- Workflows run with `permissions: contents: read` (plus `pages: write`/`id-token: write` for the deploy), check out with `persist-credentials: false`, and install with `npm ci --ignore-scripts`. CI also runs `npm audit --audit-level=high`.
+- The README must not link to a particular live deployment, so anyone can host their own copy.
+- `TODO.md` is the shared work list; update it in the same change as the work.
