@@ -118,6 +118,8 @@ async function handleFileSelect(event) {
         updateSignatureOptions(originalPageCount);
 
         fileNameDisplay.textContent = uploadedFile.name; 
+        // An earlier rejected pick disables the button; a readable PDF turns it back on.
+        processBtn.disabled = false;
 
     } catch (err) {
         console.error("Failed to analyze PDF:", err);
@@ -128,6 +130,7 @@ async function handleFileSelect(event) {
         statusArea.classList.remove('hidden');
         uploadedFile = null; 
         currentOriginalPageCount = 0; 
+        processBtn.disabled = true;
     }
 }
 
