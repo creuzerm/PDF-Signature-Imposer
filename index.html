@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self' https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none';">
     <title>PDF Booklet Signature Imposer</title>
     <!-- Schema.org WebApplication JSON-LD Metadata -->
     <script type="application/ld+json">
@@ -23,43 +23,11 @@
     <!-- Styles built by Tailwind CSS (npm run build) -->
     <link href="dist/styles.css" rel="stylesheet">
     <!-- pdf-lib: A library for creating and modifying PDF documents -->
-    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+    <script src="vendor/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"></script>
     <!-- Core Imposition Logic (Shared) -->
     <script src="src/imposition_logic.js"></script>
     <script src="src/layout_logic.js"></script>
     <script src="src/signature_logic.js"></script>
-    <style>
-        /* Custom styles for a better look and feel */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-        .file-input-label {
-            transition: background-color 0.2s, border-color 0.2s;
-        }
-        #process-btn {
-            transition: background-color 0.2s, transform 0.2s;
-        }
-        #process-btn:hover {
-            transform: translateY(-2px);
-        }
-        #process-btn:disabled {
-            cursor: not-allowed;
-            opacity: 0.5;
-            transform: none;
-        }
-        .spinner {
-            border-top-color: transparent;
-            width: 1rem;
-            height: 1rem;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen flex items-center justify-center p-4">
 

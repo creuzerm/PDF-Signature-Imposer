@@ -17,8 +17,8 @@ Node.js (`pdf-lib`) booklet imposition tool (`src/imposition_logic.js`) rearrang
 - `test/page_security.test.js` checks the page's Content Security Policy and scripts; keep it passing.
 
 ## Page security
-- Keep all page code in `src/*.js` (currently `src/app.js`), never in `<script>` blocks in `index.html`: the Content Security Policy has no `'unsafe-inline'` for scripts. The JSON-LD block is data, not code, and is allowed.
-- Third-party scripts need an exact-version URL, an `integrity` hash and `crossorigin="anonymous"`, and `script-src` must name that exact path (today only `pdf-lib@1.17.1` on jsDelivr). Update all three together.
+- Keep all page code in `src/*.js` (currently `src/app.js`) and all page styles in `src/input.css`, never in `<script>`/`<style>` blocks or `style=""` attributes in `index.html`: the Content Security Policy is `'self'` only for scripts, styles and fonts. The JSON-LD block is data, not code, and is allowed.
+- The page loads nothing from other sites. `pdf-lib` and the Inter font are copied into `vendor/` from `node_modules`; when updating either package, copy the files again and update `pdf-lib`'s `integrity` hash in `index.html`. Tests fail if they drift.
 - Write user-supplied text (file names, PDF metadata, errors) with `textContent`, never `innerHTML`.
 - The PDF never leaves the browser: no uploads, analytics or network calls.
 

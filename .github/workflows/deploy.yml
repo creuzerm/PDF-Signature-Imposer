@@ -51,6 +51,7 @@ jobs:
           cp dist/styles.css _site/dist/
           cp src/*.js _site/src/
           cp -r src/assets _site/src/
+          cp -r vendor _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
