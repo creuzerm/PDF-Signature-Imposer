@@ -1,0 +1,33 @@
+# Update pull requests from Dependabot: once a month, grouped, so a few and not dozens.
+# Every one runs the same CI as any other pull request, and nothing merges by itself.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "09:00"
+      timezone: "America/New_York"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "09:00"
+      timezone: "America/New_York"
+    groups:
+      # Copied into vendor/. If the files changed, the tests fail until they are copied again
+      # (see "Page security" in AGENTS.md).
+      vendored:
+        patterns:
+          - "pdf-lib"
+          - "@fontsource/*"
+      build-tools:
+        patterns: ["*"]
+    ignore:
+      # Tailwind 4 changes configuration and class names; it is its own item in TODO.md.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]

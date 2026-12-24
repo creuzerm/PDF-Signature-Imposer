@@ -117,6 +117,7 @@ Publish these files, keeping the same folder layout:
 
 ```
 index.html
+LICENSE
 dist/styles.css
 src/*.js
 src/assets/
@@ -126,3 +127,12 @@ vendor/
 This repository's `.github/workflows/deploy.yml` does exactly that for GitHub Pages, after running the tests. `.github/workflows/ci.yml` runs the tests, a dependency audit (`npm audit --audit-level=high`) and the CSS build on every pull request. Both install with `npm ci --ignore-scripts`, run with a read-only token (the deploy job can also publish to Pages), and don't keep checkout credentials.
 
 Open work is listed in [TODO.md](TODO.md).
+
+## License
+
+This project is under the [MIT License](LICENSE): you may use, change and host your own copy, as long as you keep the license notice with it.
+
+The files copied into `vendor/` keep their own licenses, which are included next to them:
+
+* `pdf-lib`, and the libraries inside its build: [`vendor/pdf-lib-LICENSES.txt`](vendor/pdf-lib-LICENSES.txt) (MIT, zlib and Apache 2.0).
+* The Inter font: [`vendor/fonts/Inter-OFL.txt`](vendor/fonts/Inter-OFL.txt) (SIL Open Font License 1.1).
