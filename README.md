@@ -49,10 +49,11 @@ There is no server-side processing. The page (`index.html`) loads a few small sc
 * `src/imposition_logic.js` works out the page order for each signature.
 * `src/signature_logic.js` compares signature sizes for the dropdown.
 * `src/layout_logic.js` builds the 2-up landscape spreads.
-* [`pdf-lib`](https://pdf-lib.js.org/) reads and writes the PDF. The page loads it from the jsDelivr CDN with an integrity hash.
+* [`pdf-lib`](https://pdf-lib.js.org/) reads and writes the PDF. A copy of its 1.17.1 build is kept in `vendor/` and loaded with an integrity hash.
+* The [Inter](https://rsms.me/inter/) font is kept in `vendor/fonts/` (from `@fontsource/inter`, under the SIL Open Font License), so the page loads nothing from other sites.
 * [Tailwind CSS](https://tailwindcss.com/) is used at build time only, to produce `dist/styles.css`.
 
-The page's Content Security Policy allows scripts only from its own folder and that one `pdf-lib` file on jsDelivr, and refuses scripts written directly into the page, plugins and form submissions. `test/page_security.test.js` checks this, so keep page code in `src/` rather than in `<script>` blocks.
+The page's Content Security Policy allows scripts, styles and fonts only from the site itself, and refuses code or styles written directly into the page, plugins and form submissions. `test/page_security.test.js` checks this, so keep page code in `src/*.js` and page styles in `src/input.css`. It also checks that the files in `vendor/` match the package versions in `package.json`; after updating `pdf-lib` or `@fontsource/inter`, copy the new files into `vendor/` and update the integrity hash in `index.html`.
 
 ### Smart UX Features
 
@@ -119,6 +120,7 @@ index.html
 dist/styles.css
 src/*.js
 src/assets/
+vendor/
 ```
 
 This repository's `.github/workflows/deploy.yml` does exactly that for GitHub Pages, after running the tests. `.github/workflows/ci.yml` runs the tests, a dependency audit (`npm audit --audit-level=high`) and the CSS build on every pull request. Both install with `npm ci --ignore-scripts`, run with a read-only token (the deploy job can also publish to Pages), and don't keep checkout credentials.
