@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/creuzerm/PDF-Signature-Imposer#readme",
   "devDependencies": {
-    "@fontsource/inter": "^5.3.2",
+    "@fontsource/inter": "^6.0.1",
     "tailwindcss": "^3.4.0"
   },
   "dependencies": {
